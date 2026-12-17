@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKD TIU CPNS 2026 — HOTS Simulator &amp; AI Materi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          },
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              200: '#bcccdc',
+              600: '#243b53',
+              700: '#102a43',
+              800: '#0b1e33',
+              900: '#061322'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Animasi halus untuk munculnya pembahasan dan modal */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Header Utama Aplikasi -->
+  <header class="bg-navy-800 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <!-- Judul & Status Kisi-Kisi -->
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">SKD TIU CPNS 2026 — HOTS Simulator &amp; AI Materi</h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/25 text-blue-200 border border-blue-400/30">
+              KepmenPAN-RB 674
+            </span>
+            <span id="packetBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
+              Paket #1 • HOTS
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mt-1">
+            <span id="connectionStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-700/80 text-slate-200 border border-slate-600">
+              <span id="connectionStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="connectionStatusText">Mode Offline Lokal HOTS</span>
+            </span>
+            <span id="activeMaterialBadge" class="hidden inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/40">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-300"></span>
+              <span id="activeMaterialText">Materi Aktif</span>
+            </span>
+            <span class="text-[11px] text-slate-300">Tanpa Analogi Kata &amp; Ketidaksamaan Gambar • PG: 80/175</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kontrol Mode, Timer & Modal AI/Materi -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Switch Mode Latihan vs Simulasi CAT -->
+        <div class="bg-navy-900/90 p-1 rounded-xl border border-slate-700 flex items-center text-xs">
+          <button
+            type="button"
+            id="btnModeLatihan"
+            onclick="setMode('latihan')"
+            class="px-3 py-1.5 rounded-lg font-semibold transition bg-blue-600 text-white shadow-sm"
+          >
+            Mode Latihan (Langsung Bahas)
+          </button>
+          <button
+            type="button"
+            id="btnModeSimulasi"
+            onclick="setMode('simulasi')"
+            class="px-3 py-1.5 rounded-lg font-semibold transition text-slate-300 hover:text-white"
+          >
+            Mode Simulasi CAT (Ujian)
+          </button>
+        </div>
+
+        <!-- Timer Mundur 15:00 -->
+        <div class="bg-navy-900/90 px-3 py-1.5 rounded-xl border border-slate-700 flex items-center gap-2">
+          <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="timerDisplay" class="font-mono text-sm font-bold text-amber-300 tracking-wider">15:00</span>
+          <button
+            type="button"
+            id="btnTimerToggle"
+            onclick="toggleTimer()"
+            class="px-2 py-0.5 rounded-md bg-slate-700 hover:bg-slate-600 text-[11px] font-semibold text-white transition"
+          >
+            Mulai
+          </button>
+          <button
+            type="button"
+            onclick="resetTimer()"
+            class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 transition"
+          >
+            Reset
+          </button>
+        </div>
+
+        <!-- Tombol Masukkan Materi -->
+        <button
+          type="button"
+          onclick="openMaterialModal()"
+          class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/40 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          Masukkan Materi
+        </button>
+
+        <!-- Tombol API Key Gemini -->
+        <button
+          type="button"
+          onclick="openApiModal()"
+          class="px-3 py-2 rounded-xl bg-navy-700 hover:bg-navy-600 text-blue-200 border border-blue-400/30 text-xs font-semibold transition flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          API Key Gemini
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bar Tab Tahap & Tombol Acak Soal Baru -->
+  <section class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Tab Filter Tahap -->
+      <div class="flex flex-wrap items-center gap-1.5" id="stageTabs">
+        <button type="button" onclick="setStageFilter('all')" data-stage="all" class="stage-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-navy-800 text-white transition">
+          Semua (15)
+        </button>
+        <button type="button" onclick="setStageFilter(1)" data-stage="1" class="stage-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Tahap 1: Fondasi
+        </button>
+        <button type="button" onclick="setStageFilter(2)" data-stage="2" class="stage-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Tahap 2: Logika &amp; Figural
+        </button>
+        <button type="button" onclick="setStageFilter(3)" data-stage="3" class="stage-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Tahap 3: Pembaruan HOTS
+        </button>
+      </div>
+
+      <!-- Tombol Acak Soal Baru (Lokal HOTS) & Generate Soal AI -->
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="aiCountSelect" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-navy-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="5">5 Soal AI</option>
+          <option value="15" selected>15 Soal AI</option>
+        </select>
+
+        <button
+          type="button"
+          id="btnGenerateOnline"
+          onclick="generateOnlineWithGemini()"
+          class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+          </svg>
+          Generate Soal AI
+        </button>
+
+        <button
+          type="button"
+          onclick="shuffleLocalHotsQuestions()"
+          class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-900 text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Acak Soal Baru (Lokal HOTS)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Banner Status, Statistik & Tombol Selesai CAT -->
+  <div class="max-w-6xl mx-auto w-full px-4 pt-4 space-y-3">
+    <div id="aiLoadingBanner" class="hidden rounded-2xl bg-indigo-50 border border-indigo-200 px-4 py-3.5 flex items-center gap-3 text-xs text-indigo-900 shadow-sm">
+      <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+      <div>
+        <div class="font-bold">Menghubungi Gemini API untuk meracik soal HOTS terbaru...</div>
+        <p class="text-indigo-700 mt-0.5">Jika API Key belum diisi, jaringan terputus, atau terjadi kendala API, sistem otomatis beralih ke Generator Lokal HOTS.</p>
+      </div>
+    </div>
+
+    <div id="modeBanner" class="rounded-2xl bg-blue-50 border border-blue-200 px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 text-xs text-blue-900">
+      <div class="flex items-start sm:items-center gap-2.5">
+        <span id="modeBadgePill" class="px-2 py-0.5 rounded-lg bg-blue-600 text-white font-bold shrink-0">MODE LATIHAN</span>
+        <p id="modeBannerText">
+          Klik opsi <strong>A–E</strong> untuk langsung melihat status Benar/Salah serta pembahasan <strong>Cara Normal</strong> dan <strong>Cara Singkat</strong>.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="px-3 py-1 rounded-xl bg-white/80 border border-blue-200 flex items-center gap-1.5">
+          <span class="text-slate-500">Terjawab:</span>
+          <span id="statAnswered" class="font-bold text-navy-800">0 / 15</span>
+        </div>
+        <div id="statScoreBox" class="px-3 py-1 rounded-xl bg-white/80 border border-blue-200 flex items-center gap-1.5">
+          <span class="text-blue-700">Skor:</span>
+          <span id="statScore" class="font-bold text-blue-900">0 / 75</span>
+        </div>
+        <button
+          type="button"
+          onclick="finishSimulation()"
+          class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition"
+        >
+          Selesai &amp; Lihat Skor
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel Ringkasan Skor Simulasi / Latihan -->
+  <section id="simulationResultPanel" class="hidden max-w-6xl mx-auto w-full px-4 pt-4 animate-fade-in">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-slate-100">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Rekap Hasil &amp; Evaluasi Skor</span>
+            <span id="resPacketLabel" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">Paket #1</span>
+          </div>
+          <h2 id="resTitleHeading" class="text-xl font-extrabold text-navy-800 mt-0.5">Evaluasi Pengerjaan Soal HOTS</h2>
+          <p class="text-xs text-slate-500 mt-1">
+            Aturan penilaian CAT: Benar +5, Salah 0, Kosong 0. Ambang batas kelulusan SKD TIU adalah <strong>80 / 175</strong> (konversi skala 35 soal).
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="px-4 py-2.5 rounded-2xl bg-navy-800 text-white text-center">
+            <div class="text-[11px] text-slate-300">Skor Mentah</div>
+            <div id="resRawScore" class="text-2xl font-extrabold">0 <span class="text-xs font-normal text-slate-300">/ 75</span></div>
+          </div>
+          <div class="px-4 py-2.5 rounded-2xl bg-blue-50 border border-blue-200 text-navy-800 text-center">
+            <div class="text-[11px] text-blue-700">Konversi (Skala 175)</div>
+            <div id="resConvertedScore" class="text-2xl font-extrabold text-blue-900">0 <span class="text-xs font-normal text-blue-600">/ 175</span></div>
+          </div>
+          <div id="resStatusBadge" class="px-4 py-2.5 rounded-2xl border text-center">
+            <div class="text-[11px]">Ambang Batas 80</div>
+            <div id="resStatusText" class="text-sm font-extrabold mt-0.5">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4" id="resStageBreakdown"></div>
+
+      <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs text-slate-600">Seluruh pembahasan <strong>Cara Normal</strong> dan <strong>Cara Singkat</strong> kini terbuka di bawah untuk evaluasi.</p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onclick="document.getElementById('simulationResultPanel').classList.add('hidden')"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+          >
+            Sembunyikan Ringkasan
+          </button>
+          <button
+            type="button"
+            onclick="shuffleLocalHotsQuestions()"
+            class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-900 text-xs font-extrabold transition"
+          >
+            Acak Soal Baru (Lokal HOTS)
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Konten Utama: Sidebar Navigasi Nomor CAT + Daftar 15 Soal -->
+  <main class="max-w-6xl mx-auto w-full px-4 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <aside class="lg:col-span-3 lg:sticky lg:top-24 bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Navigasi Nomor CAT</h2>
+        <span id="sidebarSourceLabel" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Lokal HOTS</span>
+      </div>
+      <div id="questionNavGrid" class="grid grid-cols-5 gap-2"></div>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-[11px] text-slate-600">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+          <span>Belum dijawab</span>
+        </div>
+        <div id="legendSelected" class="hidden items-center gap-2">
+          <span class="w-3 h-3 rounded bg-blue-600 inline-block"></span>
+          <span>Sudah dijawab (Simulasi CAT)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>
+          <span>Jawaban Benar (+5)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded bg-rose-500 inline-block"></span>
+          <span>Jawaban Salah (0)</span>
+        </div>
+      </div>
+    </aside>
+
+    <section id="questionsContainer" class="lg:col-span-9 space-y-4"></section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>SKD TIU CPNS 2026 — HOTS Simulator &amp; AI Materi • Sesuai KepmenPAN-RB 674.</p>
+      <p class="font-medium text-slate-600">Sistem Skor CAT: Benar +5 • Salah 0 • Kosong 0</p>
+    </div>
+  </footer>
+
+  <!-- Modal API Key Gemini -->
+  <div id="apiModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 animate-fade-in">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-navy-800">API Key Gemini</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Simpan API Key di localStorage untuk mengaktifkan generasi soal Online AI.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeApiModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-4 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1">
+        <div class="font-bold text-blue-900">Mode Online AI vs Offline Lokal HOTS:</div>
+        <p class="text-blue-900/90">
+          Tanpa API Key atau saat offline, aplikasi berjalan penuh menggunakan <strong>Generator Lokal HOTS</strong>. Jika API Key tersimpan, klik <strong>Generate Soal AI</strong> akan memanggil Gemini API secara langsung dengan fallback otomatis bila gagal.
+        </p>
+      </div>
+
+      <div class="mt-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="apiKeyInput" class="text-xs font-bold text-navy-800">Gemini API Key</label>
+          <span id="modalKeyStatus" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Belum tersimpan</span>
+        </div>
+        <input
+          id="apiKeyInput"
+          type="password"
+          placeholder="AIzaSy..."
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
+        />
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onclick="deleteApiKey()"
+            class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition"
+          >
+            Hapus Key
+          </button>
+          <button
+            type="button"
+            onclick="testAndSwitchOnlineMode()"
+            class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition"
+          >
+            Tes &amp; Generate AI
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="closeApiModal()"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+          >
+            Tutup
+          </button>
+          <button
+            type="button"
+            onclick="saveApiKey()"
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition"
+          >
+            Simpan API Key
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Masukkan Materi Langsung -->
+  <div id="materialModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 my-auto max-h-[92vh] flex flex-col animate-fade-in">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-navy-800">Masukkan Materi Belajar</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Tempel catatan/rumus atau unggah file (.txt / .md), simpan di localStorage, dan jadikan acuan pembuatan soal.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeMaterialModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto py-4 space-y-4 flex-1">
+        <label class="flex items-start sm:items-center gap-3 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 cursor-pointer">
+          <input
+            id="useCustomMaterialCheckbox"
+            type="checkbox"
+            onchange="toggleUseCustomMaterial(this.checked)"
+            class="w-4 h-4 mt-0.5 sm:mt-0 rounded text-indigo-600 focus:ring-indigo-500 border-indigo-300"
+          />
+          <div class="text-xs">
+            <div class="font-bold text-indigo-950">Gunakan materi aktif sebagai acuan saat Generate Soal AI</div>
+            <p class="text-indigo-800/80 mt-0.5">Jika dicentang, materi aktif akan disertakan pada prompt Gemini AI (dan jika offline/tanpa API Key, sistem tetap memberi soal HOTS lokal tanpa layar kosong).</p>
+          </div>
+        </label>
+
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div class="flex-1">
+              <label for="materialTitleInput" class="block text-xs font-bold text-navy-800 mb-1">Judul Materi</label>
+              <input
+                id="materialTitleInput"
+                type="text"
+                placeholder="Contoh: Trik Cepat Deret & Silogisme TIU"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div class="shrink-0">
+              <input
+                id="materialFileInput"
+                type="file"
+                accept=".txt,.md,text/plain,text/markdown"
+                onchange="handleMaterialFileUpload(event)"
+                class="hidden"
+              />
+              <button
+                type="button"
+                onclick="document.getElementById('materialFileInput').click()"
+                class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-800 border border-slate-300 text-xs font-semibold transition flex items-center justify-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                Unggah .txt / .md
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="materialContentInput" class="text-xs font-bold text-navy-800">Isi Materi / Catatan / Rumus</label>
+              <span id="materialCharCount" class="text-[11px] font-medium text-slate-500">0 karakter</span>
+            </div>
+            <textarea
+              id="materialContentInput"
+              rows="5"
+              oninput="updateMaterialCharCount()"
+              placeholder="Tempel catatan belajar, rumus cepat, atau ringkasan materi TIU di sini..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onclick="resetMaterialForm()"
+              class="text-xs font-semibold text-slate-500 hover:text-slate-700"
+            >
+              Bersihkan Form
+            </button>
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onclick="saveCurrentMaterial(true)"
+                class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold transition"
+              >
+                Simpan Materi
+              </button>
+              <button
+                type="button"
+                onclick="saveAndGenerateFromMaterial()"
+                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+                Generate Soal Baru
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Daftar Materi Tersimpan</h4>
+            <span id="savedMaterialsCount" class="text-[11px] font-semibold text-slate-500">0 materi</span>
+          </div>
+          <div id="savedMaterialsList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 bg-navy-800 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI STORAGE & STATUS KONEKSI
+    // =========================================================================
+    const STORAGE_KEY_API = 'skd_tiu_2026_gemini_api_key';
+    const STORAGE_KEY_MATERIALS = 'skd_tiu_2026_materials';
+    const STORAGE_KEY_USE_MATERIAL = 'skd_tiu_2026_use_material';
+    let editingMaterialId = null;
+
+    function safeGetStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function safeRemoveStorage(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {}
+    }
+
+    function getSavedApiKey() {
+      return (safeGetStorage(STORAGE_KEY_API) || '').trim();
+    }
+
+    // Memperbarui indikator status koneksi AI vs Offline Lokal HOTS
+    function updateConnectionUI() {
+      const apiKey = getSavedApiKey();
+      const badge = document.getElementById('connectionStatusBadge');
+      const dot = document.getElementById('connectionStatusDot');
+      const text = document.getElementById('connectionStatusText');
+      const modalStatus = document.getElementById('modalKeyStatus');
+
+      if (!badge || !dot || !text) return;
+
+      if (apiKey.length > 0) {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = 'Mode Online AI (Gemini Siap)';
+        if (modalStatus) {
+          modalStatus.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          modalStatus.textContent = 'API Key tersimpan';
+        }
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-700/80 text-slate-200 border border-slate-600';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = 'Mode Offline Lokal HOTS';
+        if (modalStatus) {
+          modalStatus.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+          modalStatus.textContent = 'Belum tersimpan';
+        }
+      }
+    }
+
+    // =========================================================================
+    // MANAJEMEN MATERI ("MASUKKAN MATERI")
+    // =========================================================================
+    function getSavedMaterials() {
+      const raw = safeGetStorage(STORAGE_KEY_MATERIALS);
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setSavedMaterials(list) {
+      if (!safeSetStorage(STORAGE_KEY_MATERIALS, JSON.stringify(list))) {
+        showToast('Penyimpanan browser penuh. Hapus beberapa materi lama.');
+      }
+    }
+
+    function getUseCustomMaterial() {
+      return safeGetStorage(STORAGE_KEY_USE_MATERIAL) === 'true';
+    }
+
+    function setUseCustomMaterial(val) {
+      safeSetStorage(STORAGE_KEY_USE_MATERIAL, val ? 'true' : 'false');
+    }
+
+    function getActiveMaterial() {
+      const list = getSavedMaterials();
+      if (list.length === 0) return null;
+      return list.find(m => m.active) || list[0];
+    }
+
+    function updateActiveMaterialBadge() {
+      const badge = document.getElementById('activeMaterialBadge');
+      const text = document.getElementById('activeMaterialText');
+      if (!badge || !text) return;
+      const useMat = getUseCustomMaterial();
+      const activeMat = getActiveMaterial();
+      if (useMat && activeMat) {
+        badge.classList.remove('hidden');
+        text.textContent = `Materi: ${activeMat.title} (${activeMat.content.length} kar)`;
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function updateMaterialCharCount() {
+      const input = document.getElementById('materialContentInput');
+      const counter = document.getElementById('materialCharCount');
+      if (input && counter) {
+        counter.textContent = `${input.value.length.toLocaleString('id-ID')} karakter`;
+      }
+    }
+
+    function resetMaterialForm() {
+      editingMaterialId = null;
+      document.getElementById('materialTitleInput').value = '';
+      document.getElementById('materialContentInput').value = '';
+      document.getElementById('materialFileInput').value = '';
+      updateMaterialCharCount();
+    }
+
+    function openMaterialModal() {
+      document.getElementById('useCustomMaterialCheckbox').checked = getUseCustomMaterial();
+      renderSavedMaterialsList();
+      updateMaterialCharCount();
+      document.getElementById('materialModal').classList.remove('hidden');
+    }
+
+    function closeMaterialModal() {
+      document.getElementById('materialModal').classList.add('hidden');
+    }
+
+    function toggleUseCustomMaterial(checked) {
+      setUseCustomMaterial(checked);
+      updateActiveMaterialBadge();
+    }
+
+    function handleMaterialFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const content = String((e.target && e.target.result) || '');
+        document.getElementById('materialContentInput').value = content;
+        const titleInput = document.getElementById('materialTitleInput');
+        if (!titleInput.value.trim()) {
+          titleInput.value = file.name.replace(/\.(txt|md)$/i, '');
+        }
+        updateMaterialCharCount();
+        showToast(`File "${file.name}" dimuat (${content.length.toLocaleString('id-ID')} karakter).`);
+      };
+      reader.onerror = function () {
+        showToast('Gagal membaca file. Gunakan format .txt atau .md.');
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function saveCurrentMaterial(autoActivate) {
+      const title = document.getElementById('materialTitleInput').value.trim();
+      const content = document.getElementById('materialContentInput').value.trim();
+      if (!title || !content) {
+        showToast('Isi judul dan materi terlebih dahulu sebelum menyimpan.');
+        return null;
+      }
+
+      const list = getSavedMaterials();
+      let savedItem = null;
+
+      if (editingMaterialId) {
+        const idx = list.findIndex(m => m.id === editingMaterialId);
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], title, content, updatedAt: Date.now() };
+          savedItem = list[idx];
+        }
+      }
+
+      if (!savedItem) {
+        savedItem = {
+          id: 'mat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title,
+          content,
+          active: false,
+          updatedAt: Date.now()
+        };
+        list.unshift(savedItem);
+      }
+
+      if (autoActivate || list.length === 1) {
+        list.forEach(m => { m.active = (m.id === savedItem.id); });
+        setUseCustomMaterial(true);
+        document.getElementById('useCustomMaterialCheckbox').checked = true;
+      }
+
+      setSavedMaterials(list);
+      resetMaterialForm();
+      renderSavedMaterialsList();
+      updateActiveMaterialBadge();
+      showToast(`Materi "${savedItem.title}" tersimpan.`);
+      return savedItem;
+    }
+
+    function setActiveMaterial(id) {
+      const list = getSavedMaterials().map(m => ({ ...m, active: m.id === id }));
+      setSavedMaterials(list);
+      setUseCustomMaterial(true);
+      document.getElementById('useCustomMaterialCheckbox').checked = true;
+      renderSavedMaterialsList();
+      updateActiveMaterialBadge();
+      showToast('Materi aktif diperbarui.');
+    }
+
+    function editMaterial(id) {
+      const item = getSavedMaterials().find(m => m.id === id);
+      if (!item) return;
+      editingMaterialId = item.id;
+      document.getElementById('materialTitleInput').value = item.title;
+      document.getElementById('materialContentInput').value = item.content;
+      updateMaterialCharCount();
+    }
+
+    function deleteMaterial(id) {
+      const list = getSavedMaterials().filter(m => m.id !== id);
+      if (list.length > 0 && !list.some(m => m.active)) {
+        list[0].active = true;
+      }
+      setSavedMaterials(list);
+      if (editingMaterialId === id) resetMaterialForm();
+      renderSavedMaterialsList();
+      updateActiveMaterialBadge();
+      showToast('Materi dihapus.');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderSavedMaterialsList() {
+      const container = document.getElementById('savedMaterialsList');
+      const countEl = document.getElementById('savedMaterialsCount');
+      const list = getSavedMaterials();
+      countEl.textContent = `${list.length} materi`;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">Belum ada materi tersimpan. Tempel teks atau unggah file (.txt / .md) lalu klik <strong>Simpan Materi</strong>.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(m => `
+        <div class="p-3 rounded-xl border ${m.active ? 'bg-indigo-50/70 border-indigo-300' : 'bg-white border-slate-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-navy-800 truncate">${escapeHtml(m.title)}</span>
+              ${m.active ? `<span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold shrink-0">Aktif</span>` : ''}
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5 truncate">${m.content.length.toLocaleString('id-ID')} karakter • ${escapeHtml(m.content.slice(0, 80))}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${!m.active ? `<button type="button" onclick="setActiveMaterial('${m.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[11px] font-semibold transition">Pakai</button>` : ''}
+            <button type="button" onclick="editMaterial('${m.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">Edit</button>
+            <button type="button" onclick="deleteMaterial('${m.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold transition">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveAndGenerateFromMaterial() {
+      const hasInput = document.getElementById('materialTitleInput').value.trim() && document.getElementById('materialContentInput').value.trim();
+      if (hasInput) {
+        const saved = saveCurrentMaterial(true);
+        if (!saved) return;
+      } else if (getActiveMaterial()) {
+        setUseCustomMaterial(true);
+        document.getElementById('useCustomMaterialCheckbox').checked = true;
+        updateActiveMaterialBadge();
+      }
+      closeMaterialModal();
+      generateOnlineWithGemini();
+    }
+
+    // =========================================================================
+    // MODAL API KEY GEMINI
+    // =========================================================================
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = getSavedApiKey();
+      updateConnectionUI();
+      document.getElementById('apiModal').classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if (!val) {
+        showToast('Masukkan Gemini API Key terlebih dahulu.');
+        return;
+      }
+      safeSetStorage(STORAGE_KEY_API, val);
+      updateConnectionUI();
+      closeApiModal();
+      showToast('API Key Gemini disimpan di localStorage.');
+    }
+
+    function deleteApiKey() {
+      safeRemoveStorage(STORAGE_KEY_API);
+      document.getElementById('apiKeyInput').value = '';
+      updateConnectionUI();
+      showToast('API Key dihapus. Aplikasi menggunakan Mode Offline Lokal HOTS.');
+    }
+
+    function testAndSwitchOnlineMode() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if (val) {
+        safeSetStorage(STORAGE_KEY_API, val);
+        updateConnectionUI();
+      }
+      closeApiModal();
+      generateOnlineWithGemini();
+    }
+
+    // =========================================================================
+    // UTILITAS ACAK & PEMBENTUK OPSI A-E
+    // =========================================================================
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildOptions(correctText, distractorTexts) {
+      const uniqueDistractors = [];
+      for (const d of distractorTexts) {
+        if (d !== correctText && !uniqueDistractors.includes(d)) {
+          uniqueDistractors.push(d);
+        }
+      }
+      let idx = 1;
+      while (uniqueDistractors.length < 4) {
+        const candidate = `${correctText} (${idx})`;
+        if (candidate !== correctText && !uniqueDistractors.includes(candidate)) {
+          uniqueDistractors.push(candidate);
+        }
+        idx++;
+      }
+      const chosenFour = shuffleArray(uniqueDistractors).slice(0, 4);
+      const allFive = shuffleArray([correctText, ...chosenFour]);
+      const keys = ['A', 'B', 'C', 'D', 'E'];
+      let answerKey = 'A';
+      const options = allFive.map((text, i) => {
+        if (text === correctText) answerKey = keys[i];
+        return { key: keys[i], text };
+      });
+      return { options, answer: answerKey };
+    }
+
+    function formatRupiah(num) {
+      return 'Rp' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    // =========================================================================
+    // GENERATOR SOAL HOTS LOKAL (TAHAP 1, TAHAP 2, TAHAP 3)
+    // =========================================================================
+    function genStage1_AljabarKuadrat() {
+      const a = randInt(45, 89);
+      const b = randInt(15, 39);
+      const c = randInt(30, 65);
+      const d = randInt(10, 24);
+      const ans = (a + b) + (c - d);
+      const built = buildOptions(String(ans), [
+        String(ans + 4),
+        String(ans - 6),
+        String((a - b) + (c + d)),
+        String(ans + 10)
+      ]);
+      return {
+        templateId: `s1_alg_${a}_${b}_${c}_${d}`,
+        stage: 1,
+        stageLabel: 'Tahap 1: Fondasi',
+        topic: 'Berhitung Aljabar HOTS',
+        hotsTag: 'HOTS • Identitas Kuadrat',
+        question: `Hitunglah nilai dari:<br><span class="inline-block mt-2 px-3 py-1.5 rounded-xl bg-slate-100 font-mono font-bold text-navy-800">(${a}² − ${b}²) : (${a} − ${b}) + (${c}² − ${d}²) : (${c} + ${d}) = ...</span>`,
+        ...built,
+        normalExplanation: `Jabarkan selisih kuadrat: (${a}² − ${b}²) = (${a} + ${b})(${a} − ${b}), sehingga dibagi (${a} − ${b}) menjadi ${a + b}. Bagian kedua: (${c} + ${d})(${c} − ${d}) dibagi (${c} + ${d}) menjadi ${c - d}. Jumlahnya ${a + b} + ${c - d} = ${ans}.`,
+        fastExplanation: `Ingat x² − y² selalu terurai: (${a}² − ${b}²)/(${a} − ${b}) = ${a} + ${b} = ${a + b}, dan (${c}² − ${d}²)/(${c} + ${d}) = ${c} − ${d} = ${c - d}. Hasil akhir = ${ans}.`
+      };
+    }
+
+    function genStage1_PecahanCampuran() {
+      const k = pickRandom([12, 15, 18, 20, 24]);
+      const table = {
+        12: [[3, 4, 2, 3], [5, 6, 1, 4]],
+        15: [[2, 3, 2, 5], [4, 5, 1, 3]],
+        18: [[5, 6, 2, 9], [7, 9, 1, 2]],
+        20: [[3, 4, 2, 5], [4, 5, 1, 4]],
+        24: [[5, 6, 3, 8], [7, 8, 1, 3]]
+      };
+      const [a, b, c, d] = pickRandom(table[k]);
+      const num1 = a * (k / b) + c * (k / d);
+      const num2 = a * (k / b) - c * (k / d);
+      const gcd = (x, y) => (y === 0 ? x : gcd(y, x % y));
+      const g = gcd(num1, num2);
+      const p = num1 / g;
+      const q = num2 / g;
+      const correctStr = q === 1 ? `${p}` : `${p}/${q}`;
+      const built = buildOptions(correctStr, [
+        `${p + 2}/${q}`,
+        q === 1 ? `${p + 3}` : `${q}/${p}`,
+        `${p}/${q + 2}`,
+        `${p + 1}/${q + 1}`
+      ]);
+      return {
+        templateId: `s1_frac_${a}_${b}_${c}_${d}`,
+        stage: 1,
+        stageLabel: 'Tahap 1: Fondasi',
+        topic: 'Operasi Pecahan Bertingkat',
+        hotsTag: 'HOTS • Pecahan',
+        question: `Tentukan hasil dari:<br><span class="inline-block mt-2 px-3 py-1.5 rounded-xl bg-slate-100 font-mono font-bold text-navy-800">(${a}/${b} + ${c}/${d}) : (${a}/${b} − ${c}/${d}) = ...</span>`,
+        ...built,
+        normalExplanation: `Samakan penyebut menjadi KPK = ${k}. Pembilang menjadi ${num1}/${k} dan penyebut menjadi ${num2}/${k}. Bagi keduanya: (${num1}/${k}) × (${k}/${num2}) = ${num1}/${num2} = ${correctStr}.`,
+        fastExplanation: `Karena kedua ruas punya penyebut sama (${k}), coret penyebutnya dan langsung bagi pembilangnya: ${num1}/${num2} = ${correctStr}.`
+      };
+    }
+
+    function genStage1_PersenDesimal() {
+      const rootBase = pickRandom([12, 14, 15, 16, 18, 25]);
+      const sq = rootBase * rootBase;
+      const decRoot = rootBase / 100;
+      const pct = pickRandom([15, 25, 35, 45]);
+      const target = pickRandom([60, 80, 120, 160]);
+      const part2 = (pct * target) / 100;
+      const total = Number((decRoot + part2).toFixed(2));
+      const fmt = n => String(n).replace('.', ',');
+      const correctStr = fmt(total);
+      const built = buildOptions(correctStr, [
+        fmt(Number((total + 0.14).toFixed(2))),
+        fmt(Number((part2 + rootBase / 10).toFixed(2))),
+        fmt(Number((total - 0.08).toFixed(2))),
+        fmt(Number((total + 1.1).toFixed(2)))
+      ]);
+      return {
+        templateId: `s1_dec_${sq}_${pct}_${target}`,
+        stage: 1,
+        stageLabel: 'Tahap 1: Fondasi',
+        topic: 'Akar Desimal & Persentase',
+        hotsTag: 'HOTS • Desimal & Persen',
+        question: `Berapakah nilai dari:<br><span class="inline-block mt-2 px-3 py-1.5 rounded-xl bg-slate-100 font-mono font-bold text-navy-800">√0,0${sq} + (${pct}% × ${target}) = ...</span>`,
+        ...built,
+        normalExplanation: `√0,0${sq} = ${fmt(decRoot)} karena ${fmt(decRoot)} × ${fmt(decRoot)} = 0,0${sq}. Lalu ${pct}% × ${target} = ${part2}. Jumlahkan: ${fmt(decRoot)} + ${part2} = ${correctStr}.`,
+        fastExplanation: `Akar 4 angka desimal menghasilkan 2 angka desimal (${fmt(decRoot)}); tambahkan ${pct}% dari ${target} = ${part2} → ${correctStr}.`
+      };
+    }
+
+    function genStage1_DeretBertingkat() {
+      const start = randInt(2, 12);
+      const shift = randInt(0, 2);
+      const seq = [start];
+      for (let i = 1; i <= 5; i++) {
+        seq.push(seq[i - 1] + (i * i + shift));
+      }
+      const nextStep = 36 + shift;
+      const ans = seq[5] + nextStep;
+      const built = buildOptions(String(ans), [
+        String(ans - 6),
+        String(ans + 8),
+        String(seq[5] + 25 + shift),
+        String(ans + 12)
+      ]);
+      return {
+        templateId: `s1_der1_${start}_${shift}`,
+        stage: 1,
+        stageLabel: 'Tahap 1: Fondasi',
+        topic: 'Deret Angka Bertingkat',
+        hotsTag: 'HOTS • Selisih Kuadrat',
+        question: `Lanjutkan deret angka berikut:<br><span class="inline-block mt-2 px-3 py-1.5 rounded-xl bg-slate-100 font-mono font-bold text-navy-800">${seq.join(', ')}, ...</span>`,
+        ...built,
+        normalExplanation: `Selisih antar-suku adalah 1²+${shift}, 2²+${shift}, 3²+${shift}, 4²+${shift}, 5²+${shift}. Langkah ke-6 ditambah 6²+${shift} = ${nextStep} → ${seq[5]} + ${nextStep} = ${ans}.`,
+        fastExplanation: `Selisih tingkat dua selalu naik +2. Tambahkan selisih berikutnya (${nextStep}) ke angka terakhir ${seq[5]} = ${ans}.`
+      };
+    }
+
+    function genStage1_DeretBerselang() {
+      const a1 = randInt(3, 14);
+      const stepA = randInt(3, 7);
+      const b1 = randInt(55, 95);
+      const stepB = randInt(4, 9);
+      const seq = [a1, b1, a1 + stepA, b1 - stepB, a1 + 2 * stepA, b1 - 2 * stepB];
+      const ans = a1 + 3 * stepA;
+      const built = buildOptions(String(ans), [
+        String(b1 - 3 * stepB),
+        String(seq[5] + stepA),
+        String(ans + stepA),
+        String(ans - 3)
+      ]);
+      return {
+        templateId: `s1_der2_${a1}_${stepA}_${b1}_${stepB}`,
+        stage: 1,
+        stageLabel: 'Tahap 1: Fondasi',
+        topic: 'Deret Berselang 2 Larik',
+        hotsTag: 'HOTS • Pola Ganjil-Genap',
+        question: `Tentukan angka selanjutnya pada deret berikut:<br><span class="inline-block mt-2 px-3 py-1.5 rounded-xl bg-slate-100 font-mono font-bold text-navy-800">${seq.join(', ')}, ...</span>`,
+        ...built,
+        normalExplanation: `Posisi ganjil (${seq[0]}, ${seq[2]}, ${seq[4]}) naik +${stepA}. Posisi genap (${seq[1]}, ${seq[3]}, ${seq[5]}) turun −${stepB}. Suku ke-7 berada di posisi ganjil: ${seq[4]} + ${stepA} = ${ans}.`,
+        fastExplanation: `Fokus pada suku ganjil terakhir (${seq[4]}) lalu tambah +${stepA} → ${ans}.`
+      };
+    }
+
+    // --- TAHAP 2: SILOGISME, VERBAL ANALITIS & FIGURAL SVG ---
+    const silogismePool = [
+      {
+        templateId: 's2_sil_a',
+        stage: 2,
+        stageLabel: 'Tahap 2: Logika & Figural',
+        topic: 'Silogisme 3 Premis',
+        hotsTag: 'HOTS • Deduksi Rantai',
+        question: 'Semua auditor bersertifikat menguasai analisis risiko. Sebagian auditor bersertifikat bertugas di daerah terpencil. Tidak ada yang menguasai analisis risiko gagal melewati verifikasi mutu.<br>Kesimpulan yang <strong>pasti benar</strong> adalah...',
+        options: [
+          { key: 'A', text: 'Sebagian yang bertugas di daerah terpencil tidak gagal melewati verifikasi mutu.' },
+          { key: 'B', text: 'Semua yang bertugas di daerah terpencil adalah auditor bersertifikat.' },
+          { key: 'C', text: 'Tidak ada yang gagal melewati verifikasi mutu bertugas di daerah terpencil.' },
+          { key: 'D', text: 'Semua yang lolos verifikasi mutu adalah auditor bersertifikat.' },
+          { key: 'E', text: 'Sebagian auditor bersertifikat gagal melewati verifikasi mutu.' }
+        ],
+        answer: 'A',
+        normalExplanation: 'Auditor bersertifikat → analisis risiko → tidak gagal verifikasi. Karena sebagian auditor bersertifikat bertugas di daerah terpencil, maka sebagian dari mereka tidak gagal verifikasi.',
+        fastExplanation: 'Hubungkan premis partikular ("sebagian") ke rantai universal → Sebagian yang bertugas di daerah terpencil tidak gagal verifikasi.'
+      },
+      {
+        templateId: 's2_sil_b',
+        stage: 2,
+        stageLabel: 'Tahap 2: Logika & Figural',
+        topic: 'Implikasi & Modus Tollens',
+        hotsTag: 'HOTS • Logika Proposisi',
+        question: 'Jika regulasi baru diberlakukan, maka efisiensi layanan meningkat atau biaya operasional ditekan. Ternyata efisiensi layanan tidak meningkat dan biaya operasional tidak ditekan.<br>Simpulan yang sah adalah...',
+        options: [
+          { key: 'A', text: 'Regulasi baru diberlakukan secara bertahap.' },
+          { key: 'B', text: 'Regulasi baru tidak diberlakukan.' },
+          { key: 'C', text: 'Biaya operasional meningkat akibat regulasi baru.' },
+          { key: 'D', text: 'Efisiensi layanan meningkat tanpa regulasi baru.' },
+          { key: 'E', text: 'Tidak dapat ditarik kesimpulan.' }
+        ],
+        answer: 'B',
+        normalExplanation: 'Bentuk p → (q ∨ r). Fakta menunjukkan ¬q ∧ ¬r (keduanya tidak terjadi), sehingga menurut Modus Tollens pasti ¬p (Regulasi baru tidak diberlakukan).',
+        fastExplanation: 'Akibat disjungsi (q atau r) seluruhnya tidak terjadi, maka syarat awal (p) pasti tidak terjadi.'
+      },
+      {
+        templateId: 's2_sil_c',
+        stage: 2,
+        stageLabel: 'Tahap 2: Logika & Figural',
+        topic: 'Silogisme Kontraposisi',
+        hotsTag: 'HOTS • Rantai Sebab-Akibat',
+        question: 'Semua peserta lulus seleksi administrasi mengikuti tes substansi. Semua peserta yang mengikuti tes substansi mengikuti wawancara akhir. Rina tidak mengikuti wawancara akhir.<br>Kesimpulan yang pasti benar adalah...',
+        options: [
+          { key: 'A', text: 'Rina tidak lulus seleksi administrasi.' },
+          { key: 'B', text: 'Rina lulus seleksi administrasi namun menunda wawancara.' },
+          { key: 'C', text: 'Rina mengikuti tes substansi tetapi tidak lulus wawancara.' },
+          { key: 'D', text: 'Semua yang tidak wawancara pasti gagal administrasi.' },
+          { key: 'E', text: 'Rina adalah peserta cadangan.' }
+        ],
+        answer: 'A',
+        normalExplanation: 'Administrasi → substansi → wawancara. Karena Rina tidak mengikuti wawancara, secara mundur ia pasti tidak mengikuti substansi dan tidak lulus administrasi.',
+        fastExplanation: 'Tidak mencapai tahap akhir → pasti gagal pada tahap awal (tidak lulus seleksi administrasi).'
+      }
+    ];
+
+    function genStage2_VerbalAnalitis() {
+      const variant = randInt(1, 2);
+      if (variant === 1) {
+        const names = shuffleArray(['Raka', 'Bima', 'Citra', 'Dina', 'Eka', 'Fajar']);
+        const [a, b, c, d, e, f] = names;
+        const built = buildOptions(e, [a, b, c, d, f].filter(x => x !== e));
+        return {
+          templateId: `s2_ana_circle_${names.join('_')}`,
+          stage: 2,
+          stageLabel: 'Tahap 2: Logika & Figural',
+          topic: 'Verbal Analitis Meja Bundar',
+          hotsTag: 'HOTS • Posisi Melingkar',
+          question: `Enam pejabat (${a}, ${b}, ${c}, ${d}, ${e}, ${f}) duduk mengelilingi meja bundar:<br>• ${a} duduk berhadapan dengan ${d}.<br>• ${b} duduk tepat di sebelah kanan ${a}.<br>• ${c} tidak duduk bersebelahan dengan ${d} maupun ${b}.<br>• ${e} duduk tepat di sebelah kiri ${d}.<br>Siapa yang duduk tepat di antara ${c} dan ${d}?`,
+          ...built,
+          normalExplanation: `Posisikan ${a} di atas (jam 12) dan ${d} di bawah (jam 6). Sisi kiri dari ${a} ke ${d} adalah ${b} (jam 10) lalu ${f} (jam 8). Sisi kanan dari ${a} ke ${d} adalah ${c} (jam 2) lalu ${e} (jam 4). Maka di antara ${c} dan ${d} adalah ${e}.`,
+          fastExplanation: `Setelah ${a} dan ${d} berhadapan, ${e} berada di sisi kiri ${d} (jam 4) tepat di antara ${c} (jam 2) dan ${d} (jam 6).`
+        };
+      }
+      const candidates = shuffleArray(['P', 'Q', 'R', 'S', 'T', 'U']);
+      const [p, q, r, s, t, u] = candidates;
+      const correctTeam = `${q} dan ${u}`;
+      const built = buildOptions(correctTeam, [
+        `${q} dan ${s}`,
+        `${q} dan ${t}`,
+        `${s} dan ${u}`,
+        `${t} dan ${u}`
+      ]);
+      return {
+        templateId: `s2_ana_team_${candidates.join('_')}`,
+        stage: 2,
+        stageLabel: 'Tahap 2: Logika & Figural',
+        topic: 'Verbal Analitis Seleksi Tim',
+        hotsTag: 'HOTS • Syarat Bersyarat',
+        question: `Dari 6 kandidat (${p}, ${q}, ${r}, ${s}, ${t}, ${u}) dipilih 4 orang anggota tim:<br>• Jika ${p} terpilih, maka ${q} wajib terpilih.<br>• ${r} dan ${s} tidak boleh berada dalam tim yang sama.<br>• ${t} hanya bisa terpilih jika ${u} juga terpilih.<br>Jika <strong>${p} dan ${r}</strong> terpilih, siapa 2 anggota lainnya?`,
+        ...built,
+        normalExplanation: `${p} terpilih → ${q} wajib ikut. ${r} terpilih → ${s} tidak boleh ikut. Tersisa 1 kursi: jika ${t} dipilih ia butuh ${u} (melebihi kuota 4 orang), maka ${u} yang terpilih. Anggota lainnya adalah ${q} dan ${u}.`,
+        fastExplanation: `Kunci ${p}, ${q}, ${r} sudah 3 orang; karena ${r} menyingkirkan ${s} dan kuota tinggal 1, maka ${u} masuk bersama ${q}.`
+      };
+    }
+
+    function genStage2_FiguralSVG() {
+      const startAngle = pickRandom([0, 90, 180, 270]);
+      const dir = pickRandom([1, -1]); // 1 = searah jarum jam, -1 = berlawanan
+      const dirLabel = dir === 1 ? 'searah jarum jam' : 'berlawanan arah jarum jam';
+      const dotInc = pickRandom([1, 2]);
+
+      const calcAngle = step => (((startAngle + dir * 90 * step) % 360) + 360) % 360;
+      const calcDots = step => ((1 + dotInc * step - 1) % 4) + 1;
+
+      const angleTextMap = {
+        0: 'Panah ke ATAS',
+        90: 'Panah ke KANAN',
+        180: 'Panah ke BAWAH',
+        270: 'Panah ke KIRI'
+      };
+
+      const renderBox = (label, ang, dots) => {
+        const coords = [[30, 30], [70, 30], [70, 70], [30, 70]];
+        const dotsSvg = coords
+          .slice(0, dots)
+          .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#2563eb" />`)
+          .join('');
+        return `
+          <div class="flex flex-col items-center">
+            <svg width="76" height="76" viewBox="0 0 100 100" class="bg-white rounded-xl border border-slate-300 shadow-2xs">
+              <rect x="14" y="14" width="72" height="72" rx="10" fill="#f8fafc" stroke="#102a43" stroke-width="2.2" />
+              ${dotsSvg}
+              <g transform="rotate(${ang} 50 50)">
+                <polygon points="50,23 61,44 39,44" fill="#0b1e33" />
+                <line x1="50" y1="44" x2="50" y2="72" stroke="#0b1e33" stroke-width="3.5" stroke-linecap="round" />
+              </g>
+            </svg>
+            <span class="text-[11px] font-semibold text-slate-500 mt-1">${label}</span>
+          </div>`;
+      };
+
+      const targetAngle = calcAngle(3);
+      const targetDots = calcDots(3);
+      const correctStr = `${angleTextMap[targetAngle]} • ${targetDots} titik biru`;
+
+      const otherAngles = [0, 90, 180, 270].filter(a => a !== targetAngle);
+      const wrongDots = (targetDots % 4) + 1;
+      const built = buildOptions(correctStr, [
+        `${angleTextMap[otherAngles[0]]} • ${targetDots} titik biru`,
+        `${angleTextMap[otherAngles[1]]} • ${targetDots} titik biru`,
+        `${angleTextMap[targetAngle]} • ${wrongDots} titik biru`,
+        `${angleTextMap[otherAngles[2]]} • ${wrongDots} titik biru`
+      ]);
+
+      const svgDiagram = `
+        <div class="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-3">
+          ${renderBox('Gambar 1', calcAngle(0), calcDots(0))}
+          <span class="text-slate-400 font-bold">→</span>
+          ${renderBox('Gambar 2', calcAngle(1), calcDots(1))}
+          <span class="text-slate-400 font-bold">→</span>
+          ${renderBox('Gambar 3', calcAngle(2), calcDots(2))}
+          <span class="text-slate-400 font-bold">→</span>
+          <div class="flex flex-col items-center">
+            <div class="w-[76px] h-[76px] rounded-xl border-2 border-dashed border-blue-500 bg-blue-50/70 flex items-center justify-center text-xl font-extrabold text-blue-700">?</div>
+            <span class="text-[11px] font-semibold text-blue-700 mt-1">Gambar 4</span>
+          </div>
+        </div>`;
+
+      return {
+        templateId: `s2_fig_${startAngle}_${dir}_${dotInc}`,
+        stage: 2,
+        stageLabel: 'Tahap 2: Logika & Figural',
+        topic: 'Figural Serial Gambar SVG',
+        hotsTag: 'HOTS • Rotasi & Unsur',
+        question: `Amati serial gambar di bawah ini. Pola yang tepat untuk mengisi <strong>Gambar 4 (?)</strong> adalah...`,
+        svgDiagram,
+        ...built,
+        normalExplanation: `Setiap langkah panah berputar 90° ${dirLabel}, sedangkan jumlah titik biru bertambah/berputar dengan siklus ${dotInc} (1 → ${calcDots(1)} → ${calcDots(2)} → ${targetDots}). Gambar 4: ${correctStr}.`,
+        fastExplanation: `Cek arah putar panah 90° ${dirLabel} dari Gambar 3 dan hitung jumlah titik biru (${targetDots}) → ${correctStr}.`
+      };
+    }
+
+    // --- TAHAP 3: INDUKTIF, MATRIKS SVG/ANGKA, PERBANDINGAN & SOAL CERITA ---
+    const induktifPool = [
+      {
+        templateId: 's3_ind_a',
+        stage: 3,
+        stageLabel: 'Tahap 3: Pembaruan HOTS',
+        topic: 'Penalaran Induktif Verbal',
+        hotsTag: 'HOTS • Generalisasi Syarat',
+        question: 'Data evaluasi unit kerja menunjukkan:<br>• Unit yang mencapai target serapan ≥ 90% dan ketepatan laporan 100% mendapat insentif penuh.<br>• Unit Barat mencapai ketepatan laporan 100%, namun data serapan anggarannya belum masuk.<br>Kesimpulan yang paling tepat adalah...',
+        options: [
+          { key: 'A', text: 'Unit Barat pasti mendapat insentif penuh.' },
+          { key: 'B', text: 'Unit Barat pasti tidak mendapat insentif penuh.' },
+          { key: 'C', text: 'Kelayakan insentif penuh Unit Barat belum dapat dipastikan karena serapan anggaran belum diketahui.' },
+          { key: 'D', text: 'Serapan anggaran Unit Barat pasti di atas 90%.' },
+          { key: 'E', text: 'Unit Barat dikenai sanksi administratif.' }
+        ],
+        answer: 'C',
+        normalExplanation: 'Insentif penuh mensyaratkan dua kondisi sekaligus. Karena salah satu kondisi (serapan anggaran) belum diketahui, kesimpulan belum bisa dipastikan.',
+        fastExplanation: 'Syarat ganda belum lengkap → pilih opsi yang menyatakan belum dapat dipastikan.'
+      },
+      {
+        templateId: 's3_ind_b',
+        stage: 3,
+        stageLabel: 'Tahap 3: Pembaruan HOTS',
+        topic: 'Penalaran Induktif Pola Kasus',
+        hotsTag: 'HOTS • Probabilitas Pola',
+        question: 'Pengamatan pada 4 pelatihan daring menunjukkan bahwa sesi praktik mandiri ≥ 45 menit per hari selalu meningkatkan rata-rata skor post-test di atas 82. Jika peserta mengikuti praktik mandiri 50 menit per hari, simpulan induktif terkuat adalah...',
+        options: [
+          { key: 'A', text: 'Peserta tersebut pasti meraih skor sempurna 100.' },
+          { key: 'B', text: 'Skor post-test peserta tersebut berpeluang besar berada di atas 82.' },
+          { key: 'C', text: 'Praktik mandiri kurang dari 45 menit selalu gagal.' },
+          { key: 'D', text: 'Semua peserta pelatihan sebelumnya mendapat nilai 82.' },
+          { key: 'E', text: 'Durasi praktik tidak berhubungan dengan skor post-test.' }
+        ],
+        answer: 'B',
+        normalExplanation: 'Penalaran induktif menarik kecenderungan umum dari kasus observasi (50 menit ≥ 45 menit), sehingga paling tepat dinyatakan sebagai peluang besar di atas 82.',
+        fastExplanation: 'Hindari kepastian mutlak ("pasti 100"); pilih kecenderungan yang sesuai pola (berpeluang besar di atas 82).'
+      }
+    ];
+
+    function genStage3_MatrixVisualSVG() {
+      const mult = randInt(2, 4);
+      const r1 = [randInt(3, 7), randInt(2, 6)];
+      const r2 = [randInt(4, 8), randInt(3, 7)];
+      const r3 = [randInt(5, 9), randInt(2, 8)];
+      const v1 = (r1[0] + r1[1]) * mult;
+      const v2 = (r2[0] + r2[1]) * mult;
+      const ans = (r3[0] + r3[1]) * mult;
+
+      const matrixSvg = `
+        <div class="mt-3 overflow-x-auto">
+          <svg width="330" height="210" viewBox="0 0 330 210" class="bg-white rounded-xl border border-slate-300">
+            <rect x="6" y="6" width="318" height="32" rx="6" fill="#0b1e33" />
+            <text x="58" y="27" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">Kolom 1</text>
+            <text x="165" y="27" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">Kolom 2</text>
+            <text x="272" y="27" fill="#93c5fd" font-size="12" font-weight="700" text-anchor="middle">Kolom 3</text>
+
+            <rect x="6" y="42" width="102" height="50" fill="#f8fafc" stroke="#cbd5e1" />
+            <rect x="114" y="42" width="102" height="50" fill="#f8fafc" stroke="#cbd5e1" />
+            <rect x="222" y="42" width="102" height="50" fill="#eff6ff" stroke="#93c5fd" />
+            <text x="57" y="72" fill="#0b1e33" font-size="15" font-weight="700" text-anchor="middle">${r1[0]}</text>
+            <text x="165" y="72" fill="#0b1e33" font-size="15" font-weight="700" text-anchor="middle">${r1[1]}</text>
+            <text x="273" y="72" fill="#1d4ed8" font-size="15" font-weight="800" text-anchor="middle">${v1}</text>
+
+            <rect x="6" y="98" width="102" height="50" fill="#f8fafc" stroke="#cbd5e1" />
+            <rect x="114" y="98" width="102" height="50" fill="#f8fafc" stroke="#cbd5e1" />
+            <rect x="222" y="98" width="102" height="50" fill="#eff6ff" stroke="#93c5fd" />
+            <text x="57" y="128" fill="#0b1e33" font-size="15" font-weight="700" text-anchor="middle">${r2[0]}</text>
+            <text x="165" y="128" fill="#0b1e33" font-size="15" font-weight="700" text-anchor="middle">${r2[1]}</text>
+            <text x="273" y="128" fill="#1d4ed8" font-size="15" font-weight="800" text-anchor="middle">${v2}</text>
+
+            <rect x="6" y="154" width="102" height="50" fill="#f8fafc" stroke="#cbd5e1" />
+            <rect x="114" y="154" width="102" height="50" fill="#f8fafc" stroke="#cbd5e1" />
+            <rect x="222" y="154" width="102" height="50" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5" />
+            <text x="57" y="184" fill="#0b1e33" font-size="15" font-weight="700" text-anchor="middle">${r3[0]}</text>
+            <text x="165" y="184" fill="#0b1e33" font-size="15" font-weight="700" text-anchor="middle">${r3[1]}</text>
+            <text x="273" y="184" fill="#b45309" font-size="17" font-weight="800" text-anchor="middle">?</text>
+          </svg>
+        </div>`;
+
+      const built = buildOptions(String(ans), [
+        String(r3[0] * mult + r3[1]),
+        String(ans + mult),
+        String(ans - mult),
+        String((r3[0] + r3[1]) * (mult + 1))
+      ]);
+
+      return {
+        templateId: `s3_mat_${mult}_${r1.join('_')}_${r2.join('_')}_${r3.join('_')}`,
+        stage: 3,
+        stageLabel: 'Tahap 3: Pembaruan HOTS',
+        topic: 'Matriks Angka & Diagram',
+        hotsTag: 'HOTS • Pola Baris',
+        question: `Tentukan nilai pengganti tanda tanya (<strong>?</strong>) pada matriks berikut:${matrixSvg}`,
+        ...built,
+        normalExplanation: `Pada setiap baris, Kolom 3 = (Kolom 1 + Kolom 2) × ${mult}. Baris 1: (${r1[0]}+${r1[1]})×${mult}=${v1}; Baris 2: (${r2[0]}+${r2[1]})×${mult}=${v2}. Maka Baris 3: (${r3[0]}+${r3[1]})×${mult} = ${ans}.`,
+        fastExplanation: `Cek pengali dari baris pertama (${v1} : (${r1[0]}+${r1[1]}) = ${mult}), lalu hitung (${r3[0]} + ${r3[1]}) × ${mult} = ${ans}.`
+      };
+    }
+
+    function genStage3_PerbandinganKuantitatif() {
+      const base = pickRandom([120, 180, 240]);
+      const pVal = (3 / 8) * base;
+      const qVal = 0.4 * (base + 10);
+      const rSpeed = pickRandom([85, 95, 105]);
+      const dist = rSpeed * 2.5;
+      const vals = [
+        { sym: 'P', v: pVal },
+        { sym: 'Q', v: qVal },
+        { sym: 'R', v: rSpeed }
+      ].sort((a, b) => a.v - b.v);
+      const orderStr = `${vals[0].sym} < ${vals[1].sym} < ${vals[2].sym}`;
+      const built = buildOptions(orderStr, [
+        `${vals[2].sym} < ${vals[1].sym} < ${vals[0].sym}`,
+        'P = Q = R',
+        `${vals[1].sym} < ${vals[0].sym} < ${vals[2].sym}`,
+        `${vals[2].sym} < ${vals[0].sym} < ${vals[1].sym}`
+      ]);
+      return {
+        templateId: `s3_cmp_${base}_${rSpeed}`,
+        stage: 3,
+        stageLabel: 'Tahap 3: Pembaruan HOTS',
+        topic: 'Perbandingan Kuantitatif 3 Data',
+        hotsTag: 'HOTS • Analisis Nilai',
+        question: `Bandingkan tiga besaran berikut:<br>• <strong>P</strong> = 3/8 dari ${base}<br>• <strong>Q</strong> = 40% dari ${base + 10}<br>• <strong>R</strong> = Kecepatan (km/jam) menempuh ${dist} km dalam 2,5 jam<br>Urutan yang benar adalah...`,
+        ...built,
+        normalExplanation: `Hitung masing-masing: P = (3/8) × ${base} = ${pVal}; Q = 0,4 × ${base + 10} = ${qVal}; R = ${dist} / 2,5 = ${rSpeed}. Susunan dari terkecil ke terbesar: ${orderStr}.`,
+        fastExplanation: `P = ${pVal}, Q = ${qVal}, R = ${rSpeed} → urutkan langsung menjadi ${orderStr}.`
+      };
+    }
+
+    function genStage3_SoalCeritaKerja() {
+      const [t1, t2, tComb] = pickRandom([[6, 12, 4], [10, 15, 6], [12, 24, 8], [20, 30, 12]]);
+      const built = buildOptions(`${tComb} jam`, [
+        `${(t1 + t2) / 2} jam`,
+        `${tComb + 2} jam`,
+        `${Math.max(1, tComb - 1)} jam`,
+        `${t1 + t2} jam`
+      ]);
+      return {
+        templateId: `s3_wc1_${t1}_${t2}`,
+        stage: 3,
+        stageLabel: 'Tahap 3: Pembaruan HOTS',
+        topic: 'Soal Cerita Pekerjaan Bersama',
+        hotsTag: 'HOTS • Laju Kerja',
+        question: `Petugas A dapat menyelesaikan rekapitulasi data dalam <strong>${t1} jam</strong>, sedangkan Petugas B menyelesaikannya dalam <strong>${t2} jam</strong>. Jika keduanya bekerja bersama-sama, berapa jam waktu yang dibutuhkan?`,
+        ...built,
+        normalExplanation: `Kecepatan A = 1/${t1} bagian/jam dan B = 1/${t2} bagian/jam. Gabungan = 1/${t1} + 1/${t2} = 1/${tComb}, sehingga waktu total = ${tComb} jam.`,
+        fastExplanation: `Gunakan rumus gabungan dua pekerja: (A × B) / (A + B) = (${t1} × ${t2}) / (${t1} + ${t2}) = ${tComb} jam.`
+      };
+    }
+
+    function genStage3_SoalCeritaDiskon() {
+      const price = pickRandom([200000, 250000, 300000, 400000]);
+      const d1 = pickRandom([20, 30, 40]);
+      const d2 = pickRandom([10, 20, 25]);
+      const net = price * ((100 - d1) / 100) * ((100 - d2) / 100);
+      const after1 = price * ((100 - d1) / 100);
+      const built = buildOptions(formatRupiah(net), [
+        formatRupiah(price * ((100 - (d1 + d2)) / 100)),
+        formatRupiah(net + 15000),
+        formatRupiah(net - 12000),
+        formatRupiah(net + 25000)
+      ]);
+      return {
+        templateId: `s3_wc2_${price}_${d1}_${d2}`,
+        stage: 3,
+        stageLabel: 'Tahap 3: Pembaruan HOTS',
+        topic: 'Soal Cerita Diskon Bertingkat',
+        hotsTag: 'HOTS • Aritmetika Sosial',
+        question: `Harga katalog sebuah perangkat kerja adalah <strong>${formatRupiah(price)}</strong> dengan promo diskon bertingkat <strong>${d1}% + ${d2}%</strong>. Berapa harga akhir yang harus dibayar?`,
+        ...built,
+        normalExplanation: `Diskon pertama ${d1}% membuat harga menjadi ${formatRupiah(after1)}. Diskon kedua ${d2}% dihitung dari ${formatRupiah(after1)}, menghasilkan harga akhir ${formatRupiah(net)}.`,
+        fastExplanation: `Diskon bertingkat tidak dijumlahkan langsung. Kalikan sisa bayar: ${formatRupiah(price)} × ${100 - d1}% × ${100 - d2}% = ${formatRupiah(net)}.`
+      };
+    }
+
+    // =========================================================================
+    // STATE APLIKASI & PERAKITAN 15 SOAL HOTS
+    // =========================================================================
+    let appState = {
+      packetNumber: 1,
+      source: 'local', // 'local' | 'ai'
+      questions: [],
+      mode: 'latihan', // 'latihan' | 'simulasi'
+      stageFilter: 'all',
+      userAnswers: {},
+      simulationSubmitted: false,
+      timerSeconds: 15 * 60,
+      timerRunning: false,
+      timerInterval: null
+    };
+
+    function pickFreshFromPool(pool, count, startId) {
+      const chosen = shuffleArray(pool).slice(0, count);
+      return chosen.map((item, idx) => {
+        const correctOpt = item.options.find(o => o.key === item.answer);
+        const correctText = correctOpt ? correctOpt.text : item.options[0].text;
+        const distractors = item.options.filter(o => o.key !== item.answer).map(o => o.text);
+        const reordered = buildOptions(correctText, distractors);
+        return {
+          ...item,
+          id: startId + idx,
+          options: reordered.options,
+          answer: reordered.answer
+        };
+      });
+    }
+
+    // Menghasilkan tepat 15 soal HOTS di 3 tahap (5 soal per tahap)
+    function generate15LocalHotsQuestions() {
+      const stage1 = [
+        { ...genStage1_AljabarKuadrat(), id: 1 },
+        { ...genStage1_PecahanCampuran(), id: 2 },
+        { ...genStage1_PersenDesimal(), id: 3 },
+        { ...genStage1_DeretBertingkat(), id: 4 },
+        { ...genStage1_DeretBerselang(), id: 5 }
+      ];
+
+      const stage2 = [
+        ...pickFreshFromPool(silogismePool, 2, 6),
+        { ...genStage2_VerbalAnalitis(), id: 8 },
+        { ...genStage2_VerbalAnalitis(), id: 9 },
+        { ...genStage2_FiguralSVG(), id: 10 }
+      ];
+
+      const stage3 = [
+        ...pickFreshFromPool(induktifPool, 1, 11),
+        { ...genStage3_MatrixVisualSVG(), id: 12 },
+        { ...genStage3_PerbandinganKuantitatif(), id: 13 },
+        { ...genStage3_SoalCeritaKerja(), id: 14 },
+        { ...genStage3_SoalCeritaDiskon(), id: 15 }
+      ];
+
+      return [...stage1, ...stage2, ...stage3];
+    }
+
+    function shuffleLocalHotsQuestions() {
+      appState.packetNumber += 1;
+      appState.source = 'local';
+      appState.questions = generate15LocalHotsQuestions();
+      appState.userAnswers = {};
+      appState.simulationSubmitted = false;
+      resetTimer();
+
+      document.getElementById('packetBadge').textContent = `Paket #${appState.packetNumber} • HOTS`;
+      document.getElementById('sidebarSourceLabel').textContent = 'Lokal HOTS';
+      document.getElementById('sidebarSourceLabel').className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600';
+      document.getElementById('simulationResultPanel').classList.add('hidden');
+      renderAll();
+      showToast(`Paket #${appState.packetNumber}: 15 soal HOTS baru berhasil diacak.`);
+    }
+
+    // =========================================================================
+    // GENERASI SOAL VIA GEMINI API (DENGAN FALLBACK OTOMATIS KE LOKAL HOTS)
+    // =========================================================================
+    async function generateOnlineWithGemini() {
+      const apiKey = getSavedApiKey();
+      if (!apiKey) {
+        showToast('API Key Gemini belum diatur. Menampilkan 15 soal HOTS Lokal sebagai fallback.');
+        shuffleLocalHotsQuestions();
+        return;
+      }
+
+      const count = parseInt(document.getElementById('aiCountSelect').value, 10) || 15;
+      const stageFilter = appState.stageFilter;
+      const stageInstruction = stageFilter === 'all'
+        ? 'Campuran soal HOTS Tahap 1 (Berhitung & Deret Angka), Tahap 2 (Silogisme 3 premis & Verbal Analitis), dan Tahap 3 (Penalaran Induktif, Matriks Angka, Perbandingan Kuantitatif, Soal Cerita).'
+        : stageFilter === 1
+          ? 'Fokus Tahap 1: Berhitung Cepat (aljabar kuadrat, pecahan, desimal/persen) dan Deret Angka HOTS.'
+          : stageFilter === 2
+            ? 'Fokus Tahap 2: Silogisme HOTS (3 premis / implikasi) dan Verbal Analitis HOTS.'
+            : 'Fokus Tahap 3: Penalaran Induktif, Penalaran Matriks, Perbandingan Kuantitatif, dan Soal Cerita HOTS.';
+
+      let materialContext = '';
+      if (getUseCustomMaterial()) {
+        const activeMat = getActiveMaterial();
+        if (activeMat && activeMat.content.trim()) {
+          materialContext = `\n\nGunakan materi berikut sebagai acuan utama penyusunan soal dan pembahasan:\nJudul: ${activeMat.title}\n---\n${activeMat.content.slice(0, 4000)}\n---`;
+        }
+      }
+
+      const prompt = `Buat tepat ${count} soal latihan SKD TIU CPNS 2026 tingkat HOTS berbahasa Indonesia sesuai KepmenPAN-RB 674.
+${stageInstruction}
+Dilarang membuat soal Analogi Kata atau Ketidaksamaan Gambar.
+Setiap soal wajib memiliki 5 pilihan ganda (A, B, C, D, E), 1 kunci jawaban benar (huruf A-E), pembahasan Cara Normal, dan pembahasan Cara Singkat.${materialContext}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                stage: { type: 'INTEGER' },
+                stageLabel: { type: 'STRING' },
+                topic: { type: 'STRING' },
+                hotsTag: { type: 'STRING' },
+                question: { type: 'STRING' },
+                options: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      key: { type: 'STRING' },
+                      text: { type: 'STRING' }
+                    },
+                    required: ['key', 'text']
+                  }
+                },
+                answer: { type: 'STRING' },
+                normalExplanation: { type: 'STRING' },
+                fastExplanation: { type: 'STRING' }
+              },
+              required: ['stage', 'stageLabel', 'topic', 'hotsTag', 'question', 'options', 'answer', 'normalExplanation', 'fastExplanation']
+            }
+          }
+        }
+      };
+
+      const loadingBanner = document.getElementById('aiLoadingBanner');
+      const btnOnline = document.getElementById('btnGenerateOnline');
+      loadingBanner.classList.remove('hidden');
+      btnOnline.disabled = true;
+      btnOnline.classList.add('opacity-60', 'cursor-not-allowed');
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) throw new Error(`Status ${resp.status}`);
+        const data = await resp.json();
+        const rawJson = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        if (!rawJson) throw new Error('Respons AI kosong');
+
+        const parsed = JSON.parse(rawJson);
+        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Format soal tidak valid');
+
+        appState.packetNumber += 1;
+        appState.source = 'ai';
+        appState.questions = parsed.map((q, idx) => ({
+          id: idx + 1,
+          stage: [1, 2, 3].includes(Number(q.stage)) ? Number(q.stage) : 1,
+          stageLabel: q.stageLabel || `Tahap ${Number(q.stage) || 1}`,
+          topic: q.topic || 'Latihan TIU HOTS',
+          hotsTag: q.hotsTag || 'HOTS • AI Live',
+          question: q.question,
+          options: Array.isArray(q.options) && q.options.length === 5 ? q.options : [
+            { key: 'A', text: 'Opsi A' },
+            { key: 'B', text: 'Opsi B' },
+            { key: 'C', text: 'Opsi C' },
+            { key: 'D', text: 'Opsi D' },
+            { key: 'E', text: 'Opsi E' }
+          ],
+          answer: String(q.answer || 'A').trim().toUpperCase().slice(0, 1),
+          normalExplanation: q.normalExplanation || 'Pembahasan langkah demi langkah.',
+          fastExplanation: q.fastExplanation || 'Trik penyelesaian cepat.'
+        }));
+        appState.userAnswers = {};
+        appState.simulationSubmitted = false;
+        resetTimer();
+
+        document.getElementById('packetBadge').textContent = `Paket #${appState.packetNumber} • AI Live`;
+        document.getElementById('sidebarSourceLabel').textContent = 'AI Live';
+        document.getElementById('sidebarSourceLabel').className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700';
+        document.getElementById('simulationResultPanel').classList.add('hidden');
+        renderAll();
+        showToast(`${appState.questions.length} soal HOTS baru berhasil dibuat via Gemini AI.`);
+      } catch (err) {
+        showToast(`AI gagal dihubungi (${err.message}). Otomatis memakai 15 soal HOTS Lokal.`);
+        shuffleLocalHotsQuestions();
+      } finally {
+        loadingBanner.classList.add('hidden');
+        btnOnline.disabled = false;
+        btnOnline.classList.remove('opacity-60', 'cursor-not-allowed');
+      }
+    }
+
+    // =========================================================================
+    // KONTROL TIMER, MODE, FILTER & RENDER UI
+    // =========================================================================
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById('timerDisplay');
+      display.textContent = formatTime(appState.timerSeconds);
+      display.className = appState.timerSeconds <= 60
+        ? 'font-mono text-sm font-bold text-rose-400 tracking-wider'
+        : 'font-mono text-sm font-bold text-amber-300 tracking-wider';
+      document.getElementById('btnTimerToggle').textContent = appState.timerRunning ? 'Jeda' : 'Mulai';
+    }
+
+    function toggleTimer() {
+      if (appState.timerRunning) {
+        clearInterval(appState.timerInterval);
+        appState.timerRunning = false;
+      } else {
+        if (appState.timerSeconds <= 0) appState.timerSeconds = 15 * 60;
+        appState.timerRunning = true;
+        appState.timerInterval = setInterval(() => {
+          if (appState.timerSeconds > 0) {
+            appState.timerSeconds -= 1;
+            updateTimerUI();
+          } else {
+            clearInterval(appState.timerInterval);
+            appState.timerRunning = false;
+            updateTimerUI();
+            showToast('Waktu 15:00 habis!');
+            if (appState.mode === 'simulasi' && !appState.simulationSubmitted) {
+              finishSimulation();
+            }
+          }
+        }, 1000);
+      }
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      clearInterval(appState.timerInterval);
+      appState.timerRunning = false;
+      appState.timerSeconds = 15 * 60;
+      updateTimerUI();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3600);
+    }
+
+    function setMode(newMode) {
+      appState.mode = newMode;
+      appState.simulationSubmitted = false;
+
+      const btnLatihan = document.getElementById('btnModeLatihan');
+      const btnSimulasi = document.getElementById('btnModeSimulasi');
+      const modeBanner = document.getElementById('modeBanner');
+      const modePill = document.getElementById('modeBadgePill');
+      const modeText = document.getElementById('modeBannerText');
+      const legendSelected = document.getElementById('legendSelected');
+
+      document.getElementById('simulationResultPanel').classList.add('hidden');
+
+      if (newMode === 'latihan') {
+        btnLatihan.className = 'px-3 py-1.5 rounded-lg font-semibold transition bg-blue-600 text-white shadow-sm';
+        btnSimulasi.className = 'px-3 py-1.5 rounded-lg font-semibold transition text-slate-300 hover:text-white';
+        modeBanner.className = 'rounded-2xl bg-blue-50 border border-blue-200 px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 text-xs text-blue-900';
+        modePill.textContent = 'MODE LATIHAN';
+        modePill.className = 'px-2 py-0.5 rounded-lg bg-blue-600 text-white font-bold shrink-0';
+        modeText.innerHTML = 'Klik opsi <strong>A–E</strong> untuk langsung melihat status Benar/Salah serta pembahasan <strong>Cara Normal</strong> dan <strong>Cara Singkat</strong>.';
+        legendSelected.classList.add('hidden');
+        legendSelected.classList.remove('flex');
+      } else {
+        btnSimulasi.className = 'px-3 py-1.5 rounded-lg font-semibold transition bg-emerald-600 text-white shadow-sm';
+        btnLatihan.className = 'px-3 py-1.5 rounded-lg font-semibold transition text-slate-300 hover:text-white';
+        modeBanner.className = 'rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 text-xs text-emerald-950';
+        modePill.textContent = 'MODE SIMULASI CAT';
+        modePill.className = 'px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-bold shrink-0';
+        modeText.innerHTML = 'Jawaban disimpan tanpa pembahasan langsung. Klik <strong>Selesai &amp; Lihat Skor</strong> untuk melihat rekap nilai dan pembahasan.';
+        legendSelected.classList.remove('hidden');
+        legendSelected.classList.add('flex');
+        if (!appState.timerRunning) toggleTimer();
+      }
+      renderAll();
+    }
+
+    function setStageFilter(stage) {
+      appState.stageFilter = stage;
+      document.querySelectorAll('.stage-tab').forEach(btn => {
+        const isMatch = String(btn.getAttribute('data-stage')) === String(stage);
+        btn.className = isMatch
+          ? 'stage-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-navy-800 text-white transition'
+          : 'stage-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+      renderQuestions();
+    }
+
+    function selectOption(questionId, optionKey) {
+      if (appState.mode === 'simulasi' && appState.simulationSubmitted) {
+        showToast('Hasil simulasi sudah ditampilkan. Klik "Acak Soal Baru (Lokal HOTS)" untuk sesi baru.');
+        return;
+      }
+      appState.userAnswers[questionId] = optionKey;
+      renderStats();
+      renderNavGrid();
+      renderQuestions();
+    }
+
+    function finishSimulation() {
+      appState.simulationSubmitted = true;
+      if (appState.timerRunning) {
+        clearInterval(appState.timerInterval);
+        appState.timerRunning = false;
+        updateTimerUI();
+      }
+
+      const totalQ = appState.questions.length || 1;
+      const maxRaw = totalQ * 5;
+      let totalCorrect = 0;
+
+      const stageStats = {
+        1: { label: 'Tahap 1: Fondasi', correct: 0, total: 0 },
+        2: { label: 'Tahap 2: Logika & Figural', correct: 0, total: 0 },
+        3: { label: 'Tahap 3: Pembaruan HOTS', correct: 0, total: 0 }
+      };
+
+      appState.questions.forEach(q => {
+        const st = stageStats[q.stage] || stageStats[1];
+        st.total += 1;
+        if (appState.userAnswers[q.id] === q.answer) {
+          totalCorrect += 1;
+          st.correct += 1;
+        }
+      });
+
+      const rawScore = totalCorrect * 5;
+      const convertedScore = Math.round((rawScore / maxRaw) * 175);
+      const passed = convertedScore >= 80;
+
+      document.getElementById('resPacketLabel').textContent = `Paket #${appState.packetNumber} (${appState.source === 'ai' ? 'AI Live' : 'Lokal HOTS'})`;
+      document.getElementById('resTitleHeading').textContent = `Evaluasi ${totalQ} Soal • Benar ${totalCorrect}/${totalQ}`;
+      document.getElementById('resRawScore').innerHTML = `${rawScore} <span class="text-xs font-normal text-slate-300">/ ${maxRaw}</span>`;
+      document.getElementById('resConvertedScore').innerHTML = `${convertedScore} <span class="text-xs font-normal text-blue-600">/ 175</span>`;
+
+      const statusBadge = document.getElementById('resStatusBadge');
+      const statusText = document.getElementById('resStatusText');
+      if (passed) {
+        statusBadge.className = 'px-4 py-2.5 rounded-2xl border bg-emerald-50 border-emerald-200 text-emerald-800 text-center';
+        statusText.textContent = 'LULUS PG (≥ 80)';
+      } else {
+        statusBadge.className = 'px-4 py-2.5 rounded-2xl border bg-rose-50 border-rose-200 text-rose-800 text-center';
+        statusText.textContent = 'BELUM LULUS (< 80)';
+      }
+
+      document.getElementById('resStageBreakdown').innerHTML = Object.values(stageStats).map(st => {
+        const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-navy-800">${st.label}</div>
+            <div class="mt-2 flex items-center justify-between text-xs">
+              <span class="text-slate-600">Benar: <strong class="text-emerald-700">${st.correct}</strong> / ${st.total}</span>
+              <span class="font-bold text-navy-800">${pct}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 mt-1.5 overflow-hidden">
+              <div class="h-full bg-blue-600 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('simulationResultPanel').classList.remove('hidden');
+      renderStats();
+      renderNavGrid();
+      renderQuestions();
+      document.getElementById('simulationResultPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function scrollToQuestion(id) {
+      const card = document.getElementById(`question-card-${id}`);
+      if (!card) {
+        setStageFilter('all');
+        setTimeout(() => {
+          const el = document.getElementById(`question-card-${id}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 40);
+        return;
+      }
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function renderStats() {
+      const total = appState.questions.length;
+      const answered = Object.keys(appState.userAnswers).length;
+      document.getElementById('statAnswered').textContent = `${answered} / ${total}`;
+
+      let correct = 0;
+      appState.questions.forEach(q => {
+        if (appState.userAnswers[q.id] === q.answer) correct += 1;
+      });
+
+      const scoreBox = document.getElementById('statScoreBox');
+      if (appState.mode === 'simulasi' && !appState.simulationSubmitted) {
+        scoreBox.innerHTML = `<span class="text-emerald-800 font-semibold">Simulasi CAT Berjalan</span>`;
+      } else {
+        scoreBox.innerHTML = `<span class="text-blue-700">Skor:</span> <span class="font-bold text-blue-900">${correct * 5} / ${total * 5}</span>`;
+      }
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('questionNavGrid');
+      grid.innerHTML = appState.questions.map(q => {
+        const chosen = appState.userAnswers[q.id];
+        let cls = 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200';
+        if (chosen) {
+          if (appState.mode === 'simulasi' && !appState.simulationSubmitted) {
+            cls = 'bg-blue-600 text-white border-blue-600';
+          } else if (chosen === q.answer) {
+            cls = 'bg-emerald-500 text-white border-emerald-500';
+          } else {
+            cls = 'bg-rose-500 text-white border-rose-500';
+          }
+        }
+        return `<button type="button" onclick="scrollToQuestion(${q.id})" class="h-9 rounded-xl border text-xs font-bold transition flex items-center justify-center ${cls}">${q.id}</button>`;
+      }).join('');
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      const list = appState.stageFilter === 'all'
+        ? appState.questions
+        : appState.questions.filter(q => Number(q.stage) === Number(appState.stageFilter));
+
+      if (!list || list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Belum ada soal pada filter tahap ini. Klik <strong>Semua (15)</strong> atau <strong>Acak Soal Baru (Lokal HOTS)</strong>.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(q => {
+        const chosen = appState.userAnswers[q.id];
+        const showExplanation = (appState.mode === 'latihan' && Boolean(chosen)) || (appState.mode === 'simulasi' && appState.simulationSubmitted);
+
+        let resultBadge = '';
+        if (showExplanation) {
+          if (chosen === q.answer) {
+            resultBadge = `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">Benar (+5)</span>`;
+          } else {
+            resultBadge = `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-bold">${chosen ? 'Salah' : 'Kosong'} (0) • Kunci: ${escapeHtml(q.answer)}</span>`;
+          }
+        }
+
+        const optionsHtml = (q.options || []).map(opt => {
+          const isSelected = chosen === opt.key;
+          const isRight = opt.key === q.answer;
+          let rowCls = 'bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 text-slate-700';
+          let keyCls = 'bg-slate-100 text-slate-700 border-slate-200';
+          let tagHtml = '';
+
+          if (!showExplanation) {
+            if (isSelected) {
+              rowCls = 'bg-blue-50 border-blue-600 text-navy-900 ring-1 ring-blue-600';
+              keyCls = 'bg-blue-600 text-white border-blue-600';
+            }
+          } else {
+            if (isRight) {
+              rowCls = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-500';
+              keyCls = 'bg-emerald-600 text-white border-emerald-600';
+              tagHtml = `<span class="text-xs font-bold text-emerald-700 shrink-0">✓ Benar</span>`;
+            } else if (isSelected && !isRight) {
+              rowCls = 'bg-rose-50 border-rose-500 text-rose-950 ring-1 ring-rose-500';
+              keyCls = 'bg-rose-600 text-white border-rose-600';
+              tagHtml = `<span class="text-xs font-bold text-rose-700 shrink-0">✕ Pilihanmu</span>`;
+            } else {
+              rowCls = 'bg-slate-50/70 border-slate-200 text-slate-500';
+            }
+          }
+
+          return `
+            <button type="button" onclick="selectOption(${q.id}, '${opt.key}')" class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-3 ${rowCls}">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg border text-xs font-bold flex items-center justify-center shrink-0 ${keyCls}">${escapeHtml(opt.key)}</span>
+                <span class="text-sm font-medium leading-snug">${opt.text}</span>
+              </div>
+              ${tagHtml}
+            </button>`;
+        }).join('');
+
+        const explanationBlock = showExplanation ? `
+          <div class="mt-4 pt-4 border-t border-slate-200 space-y-2.5 animate-fade-in">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-navy-800">Cara Normal</div>
+              <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">${q.normalExplanation}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200">
+              <div class="text-xs font-bold text-emerald-900">Cara Singkat</div>
+              <p class="text-xs sm:text-sm text-emerald-950 mt-1 leading-relaxed">${q.fastExplanation}</p>
+            </div>
+          </div>` : '';
+
+        return `
+          <article id="question-card-${q.id}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-navy-800 text-white text-xs font-bold">Soal ${q.id}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-100 text-xs font-semibold">${escapeHtml(q.stageLabel)}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${escapeHtml(q.topic)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">${escapeHtml(q.hotsTag)}</span>
+              </div>
+              ${resultBadge}
+            </div>
+            <div class="text-sm sm:text-base text-slate-800 leading-relaxed mb-4">
+              ${q.question}
+              ${q.svgDiagram ? q.svgDiagram : ''}
+            </div>
+            <div class="space-y-2">${optionsHtml}</div>
+            ${explanationBlock}
+          </article>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderStats();
+      renderNavGrid();
+      renderQuestions();
+    }
+
+    // Inisialisasi langsung saat halaman dimuat agar 15 soal HOTS langsung tampil
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        updateConnectionUI();
+        updateActiveMaterialBadge();
+        updateTimerUI();
+        appState.questions = generate15LocalHotsQuestions();
+        renderAll();
+      } catch (err) {
+        appState.questions = generate15LocalHotsQuestions();
+        renderAll();
+      }
+    });
+  </script>
+</body>
+</html>
